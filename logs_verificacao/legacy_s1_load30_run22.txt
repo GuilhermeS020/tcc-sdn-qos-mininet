@@ -1,0 +1,98 @@
+Cenario: legacy_s1 | Carga: 30% | Rodada: 22
+=== s1 (ovs-appctl stp/show) ===
+---- s1 ----
+Root ID:
+  stp-priority  4096
+  stp-system-id   7a:a1:91:39:78:43
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+  This bridge is the root
+
+Bridge ID:
+  stp-priority  4096
+  stp-system-id   7a:a1:91:39:78:43
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+
+  Interface  Role       State      Cost  Pri.Nbr 
+  ---------- ---------- ---------- ----- -------
+  s1-eth2    designated forwarding 2     128.1
+  s1-eth1    designated forwarding 2     128.2
+
+
+=== s2 (ovs-appctl stp/show) ===
+---- s2 ----
+Root ID:
+  stp-priority  4096
+  stp-system-id   7a:a1:91:39:78:43
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+  root-port       s2-eth1
+  root-path-cost  2
+
+Bridge ID:
+  stp-priority  32768
+  stp-system-id   2e:eb:2f:b1:91:4f
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+
+  Interface  Role       State      Cost  Pri.Nbr 
+  ---------- ---------- ---------- ----- -------
+  s2-eth2    designated forwarding 2     128.1
+  s2-eth1    root       forwarding 2     128.2
+
+
+=== s3 (ovs-appctl stp/show) ===
+---- s3 ----
+Root ID:
+  stp-priority  4096
+  stp-system-id   7a:a1:91:39:78:43
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+  root-port       s3-eth1
+  root-path-cost  2
+
+Bridge ID:
+  stp-priority  32768
+  stp-system-id   52:09:12:8c:2c:41
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+
+  Interface  Role       State      Cost  Pri.Nbr 
+  ---------- ---------- ---------- ----- -------
+  s3-eth2    designated forwarding 2     128.1
+  s3-eth1    root       forwarding 2     128.2
+  s3-eth3    designated forwarding 2     128.3
+
+
+=== s4 (ovs-appctl stp/show) ===
+---- s4 ----
+Root ID:
+  stp-priority  4096
+  stp-system-id   7a:a1:91:39:78:43
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+  root-port       s4-eth1
+  root-path-cost  4
+
+Bridge ID:
+  stp-priority  32768
+  stp-system-id   96:c1:74:43:d3:49
+  stp-hello-time  2s
+  stp-max-age     20s
+  stp-fwd-delay   15s
+
+  Interface  Role       State      Cost  Pri.Nbr 
+  ---------- ---------- ---------- ----- -------
+  s4-eth3    designated forwarding 2     128.1
+  s4-eth1    root       forwarding 2     128.2
+  s4-eth2    alternate  blocking   2     128.3
+
+

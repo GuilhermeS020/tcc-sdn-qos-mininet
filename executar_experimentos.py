@@ -108,7 +108,7 @@ def executar_rodada(cenario: str, carga: int, rodada: int, duracao: int, warmup:
         tcp_cmd = (
             f"iperf3 -c 10.0.0.2 -t {duracao} -J"
             if carga >= 90
-            else f"iperf3 -c 10.0.0.2 -b {carga}M -t {duracao} -J"
+            else f"iperf3 -c 10.0.0.2 -b {carga}M -l 16K -t {duracao} -J"
         )
         tcp_raw = h1.cmd(tcp_cmd)
         ping_out, _ = ping_proc.communicate(timeout=duracao + 15)

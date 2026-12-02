@@ -9,7 +9,7 @@ Suporta os cenários:
 
 from mininet.net import Mininet
 from mininet.node import OVSKernelSwitch, RemoteController
-from mininet.link import TCLink
+from mininet.link import Link
 from mininet.log import setLogLevel, info
 from mininet.cli import CLI
 import argparse
@@ -21,7 +21,7 @@ def criar_rede(cenario: str = "legacy_s1", bw_mbps: int = 100) -> Mininet:
         net = Mininet(
             controller=None,
             switch=OVSKernelSwitch,
-            link=TCLink,
+            link=Link,
             autoSetMacs=False,
         )
         net.addController("c0", controller=RemoteController, ip="127.0.0.1", port=6653)
@@ -30,7 +30,7 @@ def criar_rede(cenario: str = "legacy_s1", bw_mbps: int = 100) -> Mininet:
         net = Mininet(
             controller=None,
             switch=OVSKernelSwitch,
-            link=TCLink,
+            link=Link,
             autoSetMacs=False,
         )
         switch_kwargs = {"failMode": "standalone"}
@@ -46,7 +46,7 @@ def criar_rede(cenario: str = "legacy_s1", bw_mbps: int = 100) -> Mininet:
     h2 = net.addHost("h2", ip="10.0.0.2/24", mac="00:00:00:00:00:02")
 
     # Enlaces de dados em anel (100 Mbps)
-    link_opts = {"bw": bw_mbps, "use_htb": True}
+    link_opts = {}
     net.addLink(s1, s2, **link_opts)
     net.addLink(s1, s3, **link_opts)
     net.addLink(s2, s4, **link_opts)
@@ -58,6 +58,14 @@ def criar_rede(cenario: str = "legacy_s1", bw_mbps: int = 100) -> Mininet:
 
     net.build()
     net.start()
+
+    # Aplica limitacao HTB calibrada (r2q=100, burst=64k, fila=100 pacotes)
+    for node in list(net.hosts) + list(net.switches):
+        for intf in node.intfList():
+            if intf.name != "lo":
+                node.cmd(f"tc qdisc replace dev {intf.name} root handle 1: htb default 1 r2q 100")
+                node.cmd(f"tc class add dev {intf.name} parent 1: classid 1:1 htb rate {bw_mbps}mbit ceil {bw_mbps}mbit burst 64k cburst 64k")
+                node.cmd(f"tc qdisc add dev {intf.name} parent 1:1 handle 10: pfifo limit 100")
 
     if cenario in ("legacy_s1", "legacy_s3"):
         configurar_stp(net, raiz="s1" if cenario == "legacy_s1" else "s3")
